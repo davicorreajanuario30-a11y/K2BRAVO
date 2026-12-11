@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K2 BRAVO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;color:#fff;padding:15px}
+header{text-align:center}
+header h1{color:#a100ff;font-size:42px}
+#busca{width:100%;padding:12px;border-radius:20px;border:none;background:#1a1a1a;color:#fff;margin:15px 0}
+.botoes{display:flex;gap:8px;margin-bottom:15px}
+.botoes button{flex:1;padding:10px;border:none;border-radius:20px;background:#1a1a1a;color:#fff;font-weight:bold;font-size:13px}
+.botoes button.ativo{background:#a100ff}
+#lista{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#1a1a1a;border-radius:15px;overflow:hidden;padding-bottom:10px}
+.card img{width:100%;height:180px;object-fit:cover;cursor:pointer}
+.card h3{padding:8px;font-size:15px;min-height:40px}
+.card p{padding:0 8px;font-size:12px;color:#aaa;min-height:32px}
+.card .nota{color:#ffcc00;padding:5px 8px}
+.card button{width:90%;margin:5px 5%;padding:8px;border:none;border-radius:10px;font-weight:bold}
+.btn-video{background:#ff0000;color:#fff}
+.btn-assistir{background:#a100ff;color:#fff}
+.btn-fav{background:#333;color:#fff}
+.box{background:#111;padding:15px;border-radius:15px;margin-top:20px}
+.box h2{color:#a100ff;font-size:18px;margin-bottom:10px}
+.box input,.box textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;border:none;background:#222;color:#fff}
+.box button{background:#a100ff;color:#fff;padding:11px;width:100%;border:none;border-radius:10px;font-weight:bold;margin-top:5px}
+.btn-google{background:#fff!important;color:#000!important}
+.btn-pix{background:#00c853!important}
+.msg{background:#222;padding:9px 10px;border-radius:10px;margin:6px 0;font-size:14px}
+.msg b{color:#a100ff}
+.pix-box{background:#002a12;border:1px solid #00c853;padding:14px;border-radius:12px;text-align:center;margin:10px 0}
+.pix-box b{font-size:20px;color:#00ff88}
+.logo-login{font-size:42px;color:#a100ff;text-align:center;font-weight:bold}
+#player{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);display:none;z-index:999;flex-direction:column;justify-content:center;align-items:center;padding:15px}
+#player iframe{width:100%;max-width:800px;height:300px;border:none;border-radius:12px;background:#000}
+</style>
+</head>
+<body>
+<div id="player"><h3 id="playerTitulo" style="color:#a100ff;margin-bottom:10px"></h3><div id="playerVideo" style="width:100%;display:flex;justify-content:center"></div><button onclick="fecharVideo()" style="background:#a100ff;color:#fff;padding:12px 20px;border:none;border-radius:10px;font-weight:bold;margin-top:10px">❌ FECHAR VIDEO</button></div>
+
+<div id="telaLogin" class="box" style="text-align:center;margin-top:40px">
+<div class="logo-login">K2 BRAVO</div>
+<p style="color:#aaa">🔥 Os melhores animes de 2026</p>
+<h2 style="margin-top:15px">👤 ENTRAR</h2>
+<input id="loginNome" placeholder="Seu nome / apelido">
+<button onclick="entrar()">ENTRAR NO K2 BRAVO</button>
+<button class="btn-google" onclick="entrarGoogle()">🔍 Entrar com Google</button>
+</div>
+
+<div id="app" style="display:none">
+<header><h1>K2 BRAVO</h1><p>🔥 Olá, <span id="nomeUser"></span>!</p></header>
+<input id="busca" placeholder="🔍 Pesquisar anime..." oninput="filtrar()">
+<div class="botoes">
+<button id="btnTodos" class="ativo" onclick="mostrar('todos')">Todos</button>
+<button id="btnFav" onclick="mostrar('fav')">❤️ Favoritos</button>
+<button onclick="mostrarChat()">💬 Chat</button>
+</div>
+<div id="lista"></div>
+
+<div id="areaChat" class="box" style="display:none">
+<h2>💬 CHAT K2 BRAVO</h2>
+<div id="chatBloqueado"><div style="text-align:center"><p style="font-size:35px">🔒</p><p><b>CHAT PAGO - R$ 4,99 / mês</b></p><div class="pix-box"><p style="color:#aaa;font-size:13px">CHAVE PIX:</p><b>47996014436</b><br><br><button class="btn-pix" onclick="copiarPix()">📋 COPIAR CHAVE PIX</button></div><input id="codigoChat" placeholder="Digite seu código"><button onclick="liberarChat()">✅ LIBERAR MEU CHAT</button><p style="color:#888;font-size:11px">Código de teste: K2CHAT</p></div></div>
+<div id="chatLiberado" style="display:none"><div id="mensagens" style="max-height:280px;overflow:auto;background:#000;padding:10px;border-radius:10px"></div><input id="msgInput" placeholder="Fala aí, bravo..."><button onclick="enviarMsg()">ENVIAR 💬</button></div>
+<button style="background:#333!important" onclick="voltarLista()">⬅️ VOLTAR</button>
+</div>
+
+<div class="box"><h2>👑 ÁREA DO CHEFE - SÓ O DAVI</h2><input id="senha" type="password" placeholder="Senha de chefe"><input id="novoNome" placeholder="Nome do anime"><input id="novoImg" placeholder="Link da foto do anime"><input id="novoVideo" placeholder="Link do vídeo do anime no YouTube"><textarea id="novoSinopse" placeholder="Sinopse"></textarea><input id="novoOnde" placeholder="Onde assistir"><button onclick="adicionar()">+ ADICIONAR ANIME COM VÍDEO</button></div>
+<p style="text-align:center;color:#555;margin-top:20px;font-size:12px">K2 BRAVO © 2026 - Feito por Davi</p>
+<button onclick="sair()" style="background:#333;color:#fff;padding:11px;width:100%;border:none;border-radius:10px;font-weight:bold">SAIR</button>
+</div>
+
+<script>
+let nomeAtual = localStorage.getItem("k2nome") || "";
+let chatLiberado = localStorage.getItem("k2chat") === "sim";
+let animes=[
+{nome:"Jujutsu Kaisen - 3ª Temp",sinopse:"Yuji e Megumi no Jogo do Abate!",nota:"⭐ 9.8",onde:"Crunchyroll",img:"https://image.tmdb.org/t/p/w500/ccZoTZRqADjx7OsttZJREkyC4Gi.jpg",video:"https://www.youtube.com/embed/5yb2N3pnztU",tipo:"anime"},
+{nome:"Frieren - 2ª Temp",sinopse:"A elfa continua sua jornada.",nota:"⭐ 9.5",onde:"Crunchyroll",img:"https://picsum.photos/500/700?random=2",video:"https://www.youtube.com/embed/nTzeROvD8aU",tipo:"anime"},
+{nome:"One Piece - Elbaf",sinopse:"Luffy na terra dos gigantes!",nota:"⭐ 9.7",onde:"Netflix",img:"https://picsum.photos/500/700?random=3",video:"https://www.youtube.com/embed/5D8Z3q0sX_0",tipo:"anime"},
+{nome:"Naruto Clássico",sinopse:"O ninja que quer ser Hokage!",nota:"⭐ 9.6",onde:"Netflix",img:"https://picsum.photos/500/700?random=11",video:"https://www.youtube.com/embed/5D8Z3q0sX_0",tipo:"anime"},
+{nome:"Dragon Ball Super",sinopse:"Goku vs Deuses da Destruição!",nota:"⭐ 9.4",onde:"Crunchyroll",img:"https://picsum.photos/500/700?random=12",video:"https://www.youtube.com/embed/0kS0Wq1Q0bE",tipo:"anime"},
+{nome:"Solo Leveling - 2ª Temp",sinopse:"Sung Jinwoo ficou overpower!",nota:"⭐ 9.7",onde:"Crunchyroll",img:"https://picsum.photos/500/700?random=13",video:"https://www.youtube.com/embed/8X2kIfS6fb8",tipo:"anime"},
+{nome:"Black Clover - 2ª Temp",sinopse:"Asta voltou mais forte!",nota:"⭐ 9.3",onde:"Crunchyroll",img:"https://picsum.photos/500/700?random=5",video:"https://www.youtube.com/embed/0kS0Wq1Q0bE",tipo:"anime"},
+{nome:"Demon Slayer - Castelo Infinito",sinopse:"Tanjiro vs Muzan, luta final!",nota:"⭐ 9.9",onde:"Crunchyroll",img:"https://picsum.photos/500/700?random=14",video:"https://www.youtube.com/embed/1H_-A3aC1Z0",tipo:"anime"},
+{nome:"Attack on Titan",sinopse:"Eren vs o mundo inteiro!",nota:"⭐ 9.8",onde:"Crunchyroll",img:"https://picsum.photos/500/700?random=15",video:"https://www.youtube.com/embed/2D8Z3q0sX_0",tipo:"anime"},
+{nome:"Re:Zero - 4ª Temp",sinopse:"Subaru morre e volta de novo!",nota:"⭐ 9.4",onde:"Crunchyroll",img:"https://picsum.photos/500/700?random=9",video:"https://www.youtube.com/embed/2D8Z3q0sX_0",tipo:"anime"}
+];
+let favoritos=JSON.parse(localStorage.getItem("favK2")||"[]");
+let filtroAtual="todos";
+let msgs=JSON.parse(localStorage.getItem("k2msgs")||'[{"nome":"Davi - CHEFE","texto":"Bem-vindos ao chat do K2 BRAVO! 🔥"}]');
+if(nomeAtual){document.getElementById("telaLogin").style.display="none";document.getElementById("app").style.display="block";document.getElementById("nomeUser").innerText=nomeAtual;}
+function entrar(){let n=document.getElementById("loginNome").value.trim();if(!n){alert("Coloca seu nome!");return;}nomeAtual=n;localStorage.setItem("k2nome",n);document.getElementById("telaLogin").style.display="none";document.getElementById("app").style.display="block";document.getElementById("nomeUser").innerText=n;desenhar();atualizarChat();}
+function entrarGoogle(){let n=prompt("Digita seu nome do Google:")||"Bravo";nomeAtual=n;localStorage.setItem("k2nome",n);document.getElementById("telaLogin").style.display="none";document.getElementById("app").style.display="block";document.getElementById("nomeUser").innerText=n;desenhar();atualizarChat();}
+function sair(){localStorage.removeItem("k2nome");location.reload();}
+function desenhar(){let busca=document.getElementById("busca").value.toLowerCase();let div=document.getElementById("lista");div.innerHTML="";animes.forEach((a,i)=>{if(filtroAtual==="fav"&&!favoritos.includes(i))return;if(busca&&!a.nome.toLowerCase().includes(busca))return;let ehFav=favoritos.includes(i)?"❤️ Favoritado":"🤍 Favoritar";div.innerHTML+=`<div class="card"><img src="${a.img}" onclick="abrirVideo(${i})"><h3>${a.nome}</h3><div class="nota">${a.nota}</div><p>${a.sinopse}</p><button class="btn-video" onclick="abrirVideo(${i})">▶️ VER VÍDEO DE ANIME</button><button class="btn-assistir" onclick="assistir('${a.onde}')">Onde Assistir: ${a.onde}</button><button class="btn-fav" onclick="favoritar(${i})">${ehFav}</button></div>`;});}
+function filtrar(){desenhar();}
+function mostrar(tipo){filtroAtual=tipo;document.getElementById("areaChat").style.display="none";document.getElementById("lista").style.display="grid";desenhar();}
+function mostrarChat(){document.getElementById("lista").style.display="none";document.getElementById("areaChat").style.display="block";atualizarChat();}
+function voltarLista(){document.getElementById("areaChat").style.display="none";document.getElementById("lista").style.display="grid";}
+function copiarPix(){navigator.clipboard.writeText("47996014436");alert("Chave Pix copiada!");}
+function liberarChat(){let cod=document.getElementById("codigoChat").value.trim().toUpperCase();if(cod==="K2CHAT"){chatLiberado=true;localStorage.setItem("k2chat","sim");atualizarChat();alert("Chat liberado!");}else{alert("Código errado!");}}
+function atualizarChat(){if(chatLiberado){document.getElementById("chatBloqueado").style.display="none";document.getElementById("chatLiberado").style.display="block";}else{document.getElementById("chatBloqueado").style.display="block";document.getElementById("chatLiberado").style.display="none";}let div=document.getElementById("mensagens");if(!div)return;div.innerHTML="";msgs.forEach(m=>{div.innerHTML+=`<div class="msg"><b>${m.nome}:</b> ${m.texto}</div>`;});}
+function enviarMsg(){let campo=document.getElementById("msgInput");let t=campo.value.trim();if(!t)return;if(!chatLiberado){alert("Libera o chat primeiro!");return;}msgs.push({nome:nomeAtual,texto:t});localStorage.setItem("k2msgs",JSON.stringify(msgs));campo.value="";atualizarChat();}
+function favoritar(i){if(favoritos.includes(i)){favoritos=favoritos.filter(x=>x!==i);}else{favoritos.push(i);}localStorage.setItem("favK2",JSON.stringify(favoritos));desenhar();}
+function assistir(onde){if(onde.includes("Netflix"))window.open("https://www.netflix.com","_blank");else window.open("https://www.crunchyroll.com","_blank");}
+function converterYoutube(link){if(!link) return "";if(link.includes("embed/")) return link;if(link.includes("youtu.be/")){let id=link.split("youtu.be/")[1].split("?")[0];return "https://www.youtube.com/embed/"+id;}if(link.includes("watch?v=")){let id=link.split("watch?v=")[1].split("&")[0];return "https://www.youtube.com/embed/"+id;}return link;}
+function abrirVideo(i){let a=animes[i];let link=converterYoutube(a.video);document.getElementById("playerTitulo").innerText="▶️ "+a.nome;document.getElementById("playerVideo").innerHTML=`<iframe src="${link}" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;document.getElementById("player").style.display="flex";}
+function fecharVideo(){document.getElementById("player").style.display="none";document.getElementById("playerVideo").innerHTML="";}
+function adicionar(){let senha=document.getElementById("senha").value;if(senha!=="davizoca12#"){alert("Senha errada!");return;}let nome=document.getElementById("novoNome").value;let img=document.getElementById("novoImg").value||"https://picsum.photos/500/700?random=99";let video=converterYoutube(document.getElementById("novoVideo").value)||"https://www.youtube.com/embed/5yb2N3pnztU";let sinopse=document.getElementById("novoSinopse").value||"Novo anime!";let onde=document.getElementById("novoOnde").value||"Crunchyroll";if(!nome){alert("Coloca o nome!");return;}animes.unshift({nome:nome,sinopse:sinopse,nota:"⭐ 9.0",onde:onde,img:img,video:video,tipo:"anime"});alert("Anime com vídeo adicionado! 🔥");desenhar();}
+desenhar();atualizarChat();
+</script>
+</body>
+</html>
